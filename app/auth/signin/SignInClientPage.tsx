@@ -24,22 +24,23 @@ export default function SignInClientPage() {
     setError(null)
     setLoading(true)
     try {
-      const result = await signIn.email({ email, password })
-      if (result?.error) {
-        setError(result?.error.message || "Something went wrong try again later")
+      const {data,error} = await signIn.email({ email, password })
+      if (error) {
+        setError(error.message || "Something went wrong try again later")
       } else {
         // Check if user has 2FA enabled (mock check)
-        const user2FAEnabled = Math.random() > 0.5 // Simulate 50% chance of 2FA being enabled
 
-        if (user2FAEnabled) {
+        const emailVerified = data.user.emailVerified
+
+        if (!emailVerified) {
           // Redirect to 2FA verification
           window.location.href = "/auth/verify-2fa"
         } else {
           setSuccessMessage("Signed in successfully!")
           setEmail("")
           setPassword("")
-          localStorage.setItem("token",result.data.token);
           window.location.href = "/dashboard"
+          // localStorage.setItem("token",data.token);
         }
       }
     } catch (err: any) {

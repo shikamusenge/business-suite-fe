@@ -11,6 +11,8 @@ import Link from "next/link"
 import { AnimatedBackground } from "@/components/ui/animated-background"
 import { GlassCard } from "@/components/ui/glass-card"
 import { FloatingLabelInput } from "@/components/ui/floating-label-input"
+import { Input } from "@/components/ui/input"
+import { InputOTPGroup } from "@/components/ui/input-otp"
 
 export default function SignUpClientPage() {
   const [email, setEmail] = useState("")
@@ -26,8 +28,11 @@ export default function SignUpClientPage() {
     setLoading(true)
     try {
       // The mock signUp function expects an object with email, password, and organizationName
-      await signUp({ email, password, organizationName })
-      router.push("/auth/verify-email") // Redirect to email verification page
+      const {error,data} = await signUp.email({name:organizationName, email, password })
+      if(!error)
+     return router.push("/auth/verify-email") // Redirect to email verification page
+      
+      setError(error.message!);
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred during sign-up.")
     } finally {
@@ -45,25 +50,25 @@ export default function SignUpClientPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
-            <FloatingLabelInput
+            <Input
               id="email"
-              label="Email"
+              placeholder="Email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
-            <FloatingLabelInput
+            <Input
               id="password"
-              label="Password"
+              placeholder="Password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            <FloatingLabelInput
+            <Input
               id="organizationName"
-              label="Organization Name"
+              placeholder="Organization Name"
               type="text"
               value={organizationName}
               onChange={(e) => setOrganizationName(e.target.value)}
